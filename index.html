@@ -33,8 +33,8 @@ const TELEGRAM_GROUP = "";   /* група в Telegram. Порожнє — ря�
 
 const READY = [
   {
-    title: "Cliffhanger",
-    original: "",
+    title: "Скелелаз",
+    original: "Cliffhanger",
     platform: "NES", region: "США", year: "1993", genre: "платформер", version: "1.0",
     patch: "patches/Cliffhanger_USA_T_Ukr1.0_Felixx_Channel.ips",
     cover: "cliffhanger",
@@ -58,7 +58,7 @@ const READY = [
   },
   {
     title: "Сам удома 2",
-    original: "Home Alone 2: Lost in New York",
+    original: "Home Alone 2",
     platform: "NES", region: "США", year: "1992", genre: "екшен", version: "1.1",
     patch: "patches/Home_Alone_2_USA_T_Ukr1.1_Felixx_Channel.ips",
     cover: "home-alone-2",
@@ -73,8 +73,8 @@ const READY = [
     crc: "E7DA8A04", plant: "sunflower"
   },
   {
-    title: "Bram Stoker's Dracula",
-    original: "",
+    title: "Дракула Брема Стокера",
+    original: "Bram Stoker's Dracula",
     platform: "NES", region: "США", year: "1993", genre: "платформер", version: "1.0",
     patch: "patches/Bram_Stokers_Dracula_USA_T_Ukr1.0_Felixx_Channel.ips",
     cover: "dracula",
@@ -160,9 +160,20 @@ section{padding:clamp(3.5rem,8vw,6rem) 0 0}
 .plant{position:relative;width:192px;height:224px;filter:drop-shadow(0 0 10px #b14dff88)}
 .art.has{align-items:center;background:var(--bg);border-bottom-color:#8f4be0}
 .art.has .plant,.art.has .view,.art.has+.ground{display:none}
-.cover{position:relative;max-width:calc(100% - 24px);max-height:236px;display:block}
+.art.has{overflow:visible;perspective:700px}
+.box{position:relative;display:flex;max-width:calc(100% - 24px);overflow:hidden;transition:transform .25s ease-out,box-shadow .25s}
+.cover{display:block;max-width:100%;max-height:236px}
+.box::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(115deg,transparent 42%,#ffffff80 50%,transparent 58%);transform:translateX(-70%);pointer-events:none}
+@media(hover:hover){
+  .game{transition:box-shadow .25s}
+  .game:hover{box-shadow:0 -4px var(--pink),0 4px var(--pink),-4px 0 var(--pink),4px 0 var(--pink),0 0 34px #ff4fc366}
+  .game:hover .box{z-index:2;transform:translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.1);box-shadow:0 18px 30px #0c0420,0 0 26px #4df3ff88}
+  .game:hover .box::after{transform:translateX(70%);transition:transform .7s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.box,.game:hover .box{transition:none;transform:none}.box::after{display:none}}
 .info{flex:1;display:flex;flex-direction:column;padding:.9rem .9rem 1rem}
 .info h3{font-size:1.2rem;text-wrap:balance}
+.orig{color:var(--cyan);font-size:1rem;line-height:1.4;margin-top:.15rem}
 .facts{color:var(--soft);margin:.2rem 0 .9rem}
 .info .btns{margin-top:auto;gap:.5rem}
 .info .btn{font-size:1rem;padding:.6rem .65rem}
@@ -211,7 +222,7 @@ footer :focus-visible{outline-color:var(--sun)}
 @media(max-width:620px){
   .tiles{grid-template-columns:1fr 1fr}
   .tiles{gap:1.4rem 1.1rem}.art{height:196px}.plant{width:144px;height:168px}.info{padding:.7rem .6rem .8rem}
-  .cover{max-width:calc(100% - 16px);max-height:176px}
+  .box{max-width:calc(100% - 16px)}.cover{max-height:176px}
   .info h3{font-size:1.08rem}.info .btns{gap:.2rem}.info .btn{padding:.55rem .5rem;font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -356,8 +367,9 @@ function render(){
     const a=el("article","game");const art=el("div","art");art.append(view(i),plantCanvas(PLANTS[g.plant]||PLANTS.sunflower));a.append(art,el("div","ground"));
     if(g.cover){const im=new Image(),ext=["jpg","png","webp","jpeg"];im.className="cover";im.alt="Обкладинка: "+(g.original||g.title);
       const next=()=>{const e=ext.shift();if(e)im.src="covers/"+g.cover+"."+e};
-      im.onerror=next;im.onload=()=>{art.append(im);art.classList.add("has")};next()}
+      im.onerror=next;im.onload=()=>{const bx=el("div","box");bx.append(im);art.append(bx);art.classList.add("has");a.onpointermove=e=>{const b=art.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-b.left)/b.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-b.top)/b.height-.5));bx.style.setProperty("--ry",x*26+"deg");bx.style.setProperty("--rx",-y*20+"deg")}};next()}
     const d=el("div","info");d.append(el("h3","",g.title));
+    if(g.original)d.append(el("p","orig",g.original));
     d.append(el("p","facts",[g.platform,g.year,"v"+g.version].filter(Boolean).join(", ")));
     const b=el("div","btns"),dl=el("a","btn","Патч"),go=el("a","btn quiet","Накласти");
     dl.setAttribute("aria-label","Завантажити патч: "+g.title);go.setAttribute("aria-label","Накласти патч: "+g.title);dl.href=g.patch;dl.download="";go.href="#patcher";go.onclick=()=>{$("#pick").value=i;pickChange()};
