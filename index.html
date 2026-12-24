@@ -28,6 +28,9 @@
            друга платформа, на сайті самі з'являться кнопки-фільтри.
    crc  — CRC32 оригінального рому (для NES без заголовка). Якщо вписати,
            сайт сам перевірить, чи правильний ром вибрала людина.        */
+const TELEGRAM = "https://t.me/Felixx_Channel";   /* особистий Telegram. Порожнє — рядка на сайті не буде */
+const TELEGRAM_GROUP = "";   /* група в Telegram. Порожнє — рядка на сайті не буде */
+
 const READY = [
   {
     title: "Cliffhanger",
@@ -148,14 +151,16 @@ section{padding:clamp(3.5rem,8vw,6rem) 0 0}
 .lead{max-width:38em;margin-top:1rem}
 .filters{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.4rem}
 .filters button.quiet[aria-pressed=true]{background:var(--cyan);color:var(--ink);--shade:#1fa9b8}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));row-gap:2.8rem;margin-top:2rem}
-.game{display:flex;flex-direction:column}
-.art{position:relative;height:252px;display:flex;justify-content:center;align-items:flex-end;border-bottom:4px solid var(--green)}
-.art::after{content:"";position:absolute;left:0;right:0;top:100%;margin-top:4px;height:18px;background:linear-gradient(var(--leaf) 0 4px,var(--soil) 4px 14px,var(--soil-dark) 14px)}
-.art canvas{width:192px;height:224px;filter:drop-shadow(0 0 10px #b14dff88)}
-.art.has canvas{position:absolute;left:0;bottom:0;width:144px;height:168px}
-.cover{position:relative;max-width:178px;max-height:232px;margin:0 4px 4px 44px;border:4px solid var(--ink);box-shadow:0 0 0 4px #c05cff,0 0 24px #c05cff99}
-.info{flex:1;display:flex;flex-direction:column;padding:2.2rem .9rem 0 .2rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2rem 1.6rem;margin-top:2rem;padding:4px}
+.game{display:flex;flex-direction:column;background:var(--panel);box-shadow:0 -4px #8f4be0,0 4px #8f4be0,-4px 0 #8f4be0,4px 0 #8f4be0,0 0 30px #0c0420cc}
+.view{position:absolute;left:50%;bottom:0;width:396px;height:264px;margin-left:-198px}
+.art{position:relative;height:264px;display:flex;justify-content:center;align-items:flex-end;border-bottom:4px solid var(--green)}
+.art{overflow:hidden;margin-bottom:0}
+.ground{height:18px;flex:none;background:linear-gradient(var(--leaf) 0 4px,var(--soil) 4px 14px,var(--soil-dark) 14px)}
+.plant{position:relative;width:192px;height:224px;filter:drop-shadow(0 0 10px #b14dff88)}
+.art.has .plant{position:absolute;left:-8px;bottom:0;width:144px;height:168px}
+.cover{position:relative;max-width:178px;max-height:232px;margin:0 0 4px 34px;border:4px solid var(--ink);box-shadow:0 0 0 4px #c05cff,0 0 24px #c05cff99}
+.info{flex:1;display:flex;flex-direction:column;padding:.9rem .9rem 1rem}
 .info h3{font-size:1.2rem;text-wrap:balance}
 .facts{color:var(--soft);margin:.2rem 0 .9rem}
 .info .btns{margin-top:auto;gap:.5rem}
@@ -165,7 +170,7 @@ code{font:500 .95em ui-monospace,Consolas,monospace;user-select:all;overflow-wra
 /* паростки */
 .bed{list-style:none;padding:0;margin-top:1.8rem;display:grid;grid-template-columns:repeat(5,1fr);row-gap:1.6rem}
 .bed li{display:flex;flex-direction:column}
-.bed canvas{width:96px;height:112px;margin:0 auto}
+.bed .plant{width:96px;height:112px;margin:0 auto}
 .bed .dirt{height:20px;background:linear-gradient(var(--green) 0 4px,var(--soil) 4px 16px,var(--soil-dark) 16px)}
 .bed .name{padding:.6rem .6rem 0;text-align:center;font-weight:600;line-height:1.3;hyphens:auto}
 .bed small{display:block;font-weight:400;font-size:.95rem;color:var(--soft)}
@@ -182,6 +187,15 @@ code{font:500 .95em ui-monospace,Consolas,monospace;user-select:all;overflow-wra
 #msg.bad{color:#ff9d9d}
 [hidden]{display:none!important}
 
+/* ліс за всією сторінкою */
+#back{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main .lead,main h2{text-shadow:0 0 6px var(--ink),0 2px 10px var(--ink)}
+main h2{text-shadow:0 0 18px #ff4fc399,0 2px 0 var(--ink)}
+.fly{position:fixed;z-index:-1;width:5px;height:5px;background:var(--green);box-shadow:0 0 10px 2px #4dffa688;animation:drift 9s ease-in-out infinite alternate,blink 3.4s ease-in-out infinite}
+.fly:nth-of-type(3n){background:#ff8adf;box-shadow:0 0 10px 2px #ff8adf88}
+@keyframes drift{to{transform:translate(70px,-60px)}}@keyframes blink{50%{opacity:.1}}
+@media(prefers-reduced-motion:reduce){.fly{animation:none}}
+
 /* підземелля */
 footer{margin-top:clamp(4rem,9vw,7rem);background:var(--soil-dark);color:var(--text)}
 #under{width:100%;height:160px}
@@ -195,8 +209,8 @@ footer :focus-visible{outline-color:var(--sun)}
 @media(max-width:820px){.bed{grid-template-columns:repeat(2,1fr)}.tool ol,footer .cols{grid-template-columns:1fr}}
 @media(max-width:620px){
   .tiles{grid-template-columns:1fr 1fr}
-  .art{height:196px}.art canvas{width:144px;height:168px}.art.has canvas{width:96px;height:112px}
-  .cover{max-width:124px;max-height:172px;margin-left:26px}
+  .tiles{gap:1.4rem 1.1rem}.art{height:196px}.plant{width:144px;height:168px}.art.has .plant{width:96px;height:112px}.info{padding:.7rem .6rem .8rem}
+  .cover{max-width:116px;max-height:168px;margin-left:22px}
   .info h3{font-size:1.08rem}.info .btns{gap:.2rem}.info .btn{padding:.55rem .5rem;font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -204,6 +218,7 @@ footer :focus-visible{outline-color:var(--sun)}
 </head>
 <body>
 
+<canvas id="back" aria-hidden="true"></canvas>
 <header class="hero" id="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="wrap hero-text">
@@ -253,7 +268,8 @@ footer :focus-visible{outline-color:var(--sun)}
       <p>Ромів тут немає, лише патчі. Оригінальна гра потрібна своя.</p></div>
     <div><h2>Знайти мене</h2>
       <p><a href="https://www.youtube.com/@Felixx_Channel">Felixx Channel на YouTube</a>: ретроігри та струми.</p>
-      <p>Помітив помилку в перекладі? Напиши в коментарях на каналі й додай скриншот.</p></div>
+      <p id="tg" hidden><a>Мій Telegram</a></p>
+      <p id="tgg" hidden><a>Група в Telegram</a>: поспілкуватися.</p></div>
   </div>
 </footer>
 
@@ -297,7 +313,36 @@ function sprout(g,n,seed){const r=rng(seed*97+3),c=["#4fae45","#5fb548","#3f9b6a
   if(n==1){E(g,"#5d3820",24,56,8,3);stem(g,23,55,46);leaf(g,22,47,-1,6,c);leaf(g,25,46,1,6,c)}
   if(n==2){stem(g,23,56,30);leaf(g,22,48,-1,8,c);leaf(g,25,44,1,8,c);leaf(g,22,36,-1,7,c);leaf(g,25,32,1,6,c)}
   if(n==3){const b=["#ffd23f","#f08fc0","#a46be0"][seed%3];stem(g,23,56,16);leaf(g,22,50,-1,10,c);leaf(g,25,46,1,10,c);leaf(g,22,36,-1,9,c);leaf(g,25,31,1,8,c);E(g,"#2f8a3e",24,15,4,4);E(g,b,24,10,3,5);R(g,"#fff",23,7,1,3)}}
-function plantCanvas(draw){const c=mk(48,56),k=mk(48,60);draw(k.getContext("2d"));c.getContext("2d").drawImage(outline(outline(k,INK),RIM),0,0);c.setAttribute("aria-hidden","true");return c}
+function plantCanvas(draw){const c=mk(48,56),k=mk(48,60);draw(k.getContext("2d"));c.getContext("2d").drawImage(outline(outline(k,INK),RIM),0,0);c.setAttribute("aria-hidden","true");c.className="plant";return c}
+
+if(TELEGRAM){$("#tg").hidden=false;$("#tg a").href=TELEGRAM}
+if(TELEGRAM_GROUP){$("#tgg").hidden=false;$("#tgg a").href=TELEGRAM_GROUP}
+/* ───── пейзажі: за сторінкою і в картках ───── */
+const DITH=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function tree(c,x,base,h,p,r){R(c,"#1a0b30",x-1,base-5,3,6);const top=base-h,n=Math.max(3,Math.round(h/11));
+  for(let k=0;k<n;k++){const a=top+k*(h-5)/n*.93,b=top+(k+1)*(h-5)/n+2,w=(k+1.4)/n*h*.24;
+    for(let y=a;y<b;y++){const q=(y-a)/(b-a)*w+.6;R(c,p[0],x-q,y,q*2+1,1);R(c,p[1],x-q,y,q*1.1,1);if(((y|0)+k)%3==0)R(c,p[2],x-q+1,y,Math.max(1,q*.4),1)}
+    for(let d=-w;d<w;d+=3)R(c,p[0],x+d,b,1,1+(r()*2|0))}}
+function land(c,w,h,o){const g=c.getContext("2d"),r=rng(o.seed),n=o.sky.length-1;
+  for(let y=0;y<h;y++){const f=Math.min(n-.001,y/(h*.86)*n),i=f|0,t=Math.max(0,(f-i-.45)/.55);for(let x=0;x<w;x++)R(g,o.sky[i+(t*16>DITH[(y&3)*4+(x&3)]?1:0)],x,y)}
+  for(let i=0;i<w*h/900;i++)R(g,r()<.3?"#fff":"#b99cf0",r()*w,r()*h*.6);
+  if(o.orb){const[x,y,q,a,b]=o.orb;E(g,a,x*w,y*h,q,q);E(g,b,x*w-q*.3,y*h+q*.2,q*.22,q*.18);E(g,b,x*w+q*.35,y*h-q*.3,q*.25,q*.2)}
+  o.hills.forEach(([base,amp,col,hi],k)=>{const p=r()*9;for(let x=0;x<w;x++){const u=x/o.wave,y=Math.round(h*base-amp*(.5+.3*Math.sin(u+p)+.15*Math.sin(u*2.7+p*2)+.05*Math.sin(u*8)));R(g,col,x,y,1,h-y);for(let d=0;d<6;d++)if((x+d)%2||d<2)R(g,hi,x,y+d)}});
+  o.woods.forEach(([gap,a,b,base,p])=>{for(let x=r()*gap;x<w;x+=gap*(.6+r()*.8))tree(g,x|0,h*base+r()*3|0,a+r()*(b-a),p,r)});
+  for(let x=0;x<w;x++){const q=r();R(g,"#11604f",x,h-3,1,3);R(g,q<.5?"#1f9e6c":"#2fc48c",x,h-3-q*4,1,3+q*3)}
+  for(let i=0;i<w/16;i++){const x=r()*w|0,y=4+r()*4|0;R(g,"#1f9e6c",x,h-y,1,y);R(g,["#ff8adf","#fff","#ffd23f","#4df3ff"][i%4],x-1,h-y-1,3,1);R(g,["#ff8adf","#fff","#ffd23f","#4df3ff"][i%4],x,h-y-2,1,3)}}
+const W1=["#1d3a63","#26567a","#36808f"],W2=["#0d2a3a","#146050","#2fc48c"],
+VIEWS=[ /* захід, місячна ніч, рожевий ранок, зелене сяйво */
+  {sky:["#2b1260","#6b2090","#c93a9f","#ff8a7a"],orb:[.3,.42,13,"#ffd25c","#ffb04a"],hills:[[.86,26,"#5a2a8c","#a044b0"]]},
+  {sky:["#0b1440","#162a68","#2a4a94","#4a7ab8"],orb:[.26,.24,9,"#f4efc8","#d6cd9c"],hills:[[.84,34,"#23407c","#4368ac"]]},
+  {sky:["#4a2a86","#9a4fb0","#f08fc0","#ffd0b0"],orb:null,hills:[[.8,38,"#7a4aa8","#e6a0d8"],[.92,20,"#54307f","#8a55bd"]]},
+  {sky:["#0a1a3a","#0f3f5a","#14806f","#4dd6a0"],orb:null,hills:[[.86,30,"#143a5c","#2a7c86"]]}];
+function view(i){const c=mk(132,88),v=VIEWS[i%4];c.className="view";land(c,132,88,{...v,seed:i*31+7,wave:22,woods:[[15,14,26,.98,W1],[34,30,46,.99,W2]]});return c}
+function back(){const c=$("#back"),w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);c.width=w;c.height=h;
+  land(c,w,h,{seed:12,wave:46,sky:["#12082f","#1c0d44","#2c125e","#4a1a78","#6e2488"],orb:null,hills:[[.86,h*.24,"#2f1660","#54308c"],[.94,h*.14,"#25114f","#3f2275"]],
+    woods:[[13,20,38,.98,["#1a2350","#213a66","#2a5674"]],[42,46,84,.995,["#0c1f33","#114a44","#1f8a66"]]]})}
+back();{let bw=innerWidth,bh=innerHeight,bt;addEventListener("resize",()=>{if(innerWidth===bw&&Math.abs(innerHeight-bh)<140)return;bw=innerWidth;bh=innerHeight;clearTimeout(bt);bt=setTimeout(back,150)})}
+for(let i=0;i<14;i++){const f=el("i","fly");f.setAttribute("aria-hidden","true");f.style.cssText=`left:${(i*37+5)%97}%;top:${30+(i*23)%62}%;animation-delay:${-i*1.3}s,${-i*.7}s`;document.body.append(f)}
 
 /* ───── список ігор ───── */
 let filter="";
@@ -307,7 +352,7 @@ const group=p=>/^(NES|Famicom)$/i.test(p)?"NES і Famicom":p, groups=[...new Set
 function render(){
   const box=$("#ready");box.replaceChildren();
   READY.forEach((g,i)=>{ if(filter&&group(g.platform)!==filter)return;
-    const a=el("article","game");const art=el("div","art");art.append(plantCanvas(PLANTS[g.plant]||PLANTS.sunflower));a.append(art);
+    const a=el("article","game");const art=el("div","art");art.append(view(i),plantCanvas(PLANTS[g.plant]||PLANTS.sunflower));a.append(art,el("div","ground"));
     if(g.cover){const im=new Image(),ext=["jpg","png","webp","jpeg"];im.className="cover";im.alt="Обкладинка: "+(g.original||g.title);
       const next=()=>{const e=ext.shift();if(e)im.src="covers/"+g.cover+"."+e};
       im.onerror=next;im.onload=()=>{art.append(im);art.classList.add("has")};next()}
